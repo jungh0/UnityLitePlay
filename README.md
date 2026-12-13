@@ -109,7 +109,7 @@ On Windows, LitePlay temporarily applies **Play Unfocused** to existing Game Vie
 
 ### In-app updates
 
-**Upgrading from 0.1.0?** Download the 0.2.0 desktop ZIP once and launch it. Select a project using the official 0.1.0 Git URL and click **↓ 패키지** to update that project.
+**Upgrading from 0.1.0?** Download the 0.2.0 desktop ZIP once and launch it. Stop play mode, select a project using the official 0.1.0 Git URL and click **↓ 패키지**. Once `Packages/manifest.json` points to `#v0.2.0`, **save your work and reopen the Unity project** to finish this first upgrade. Confirm LitePlay 0.2.0 in Package Manager. You can also install the Git URL above directly.
 
 LitePlay checks GitHub on launch and every six hours. Open the package menu to turn off **새 버전 자동 확인** or choose **지금 확인** to check manually. Installation requires a click.
 

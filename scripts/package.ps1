@@ -52,7 +52,7 @@ In Unity Package Manager, choose **+ > Install package from git URL** and paste 
 
 ### Upgrading from 0.1.0
 
-Download the desktop app manually once. Select each project with an official Git installation and click the package update button. Stop play mode to let a pending update proceed. Local disk packages remain under your control.
+Download the desktop app manually once. Stop play mode, select each project using the official 0.1.0 Git URL and click the package update button. After the Git URL changes in Packages/manifest.json, **save your work and reopen the Unity project** to finish this first upgrade. Check the installed version in Package Manager. You can also install the Git URL above directly. Disk packages require a manual update.
 
 LitePlay checks for new releases on launch and every six hours. Installation requires a click. Use the package menu to disable automatic checks.
 
