@@ -50,7 +50,7 @@ Unity에 전송하는 명령에는 패키지 연결이 필요하다. CLI는 UI�
 
 ## WebView ↔ LitePlay
 
-[app.js](../desktop/UI/app.js)가 `ready`를 보내면 [Tauri dispatch](../desktop/src/main.rs)가 `list, path, package, gitPackage, externalView, sample, sampleRequest`를 반환한다. 이후 500ms 간격으로 snapshot을 요청한다. externalView는 별도 창 모드이고 sample은 디버깅 실행 시 자동 선택할 샘플 경로다. 요청이 없거나 로컬 샘플 경로를 찾지 못하면 `sample`은 null이다. WebView는 마지막 처리 번호보다 큰 최신 요청 하나를 처리한다. 여러 요청이 한 번의 조회 사이에 들어오면 합쳐질 수 있다. 목록은 CLI 필드에 `error, logs, packageInstalled`를 추가한다. packageInstalled는 연결 또는 패키지 등록이 확인되면 true, 미등록이면 false, 확인이 어려우면 null이다. 재생 상태는 별도 status로 표현한다. path는 선택 경로, package는 디스크 설치용 package.json 절대 경로이며 찾지 못하면 빈 문자열이다. gitPackage는 릴리스 빌드에서 주입한 태그 고정 Git URL이며 일반 빌드에서는 null이다.
+[app.js](../desktop/UI/app.js)가 `ready`를 보내면 [Tauri dispatch](../desktop/src/main.rs)가 `list, path, package, gitPackage, externalView, sample, sampleRequest`를 반환한다. 이후 500ms 간격으로 snapshot을 요청한다. externalView는 별도 창 모드이고 sample은 디버깅 실행 시 자동 선택할 샘플 경로다. 요청이 없거나 로컬 샘플 경로를 찾지 못하면 `sample`은 null이다. WebView는 마지막 처리 번호보다 큰 최신 요청 하나를 처리한다. 여러 요청이 한 번의 조회 사이에 들어오면 합쳐질 수 있다. 목록은 CLI 필드에 `error, logs, packageInstalled`를 추가한다. packageInstalled는 연결 또는 패키지 등록이 확인되면 true, 미등록이면 false, 확인이 어려우면 null이다. 재생 상태는 별도 status로 표현한다. path는 선택 경로, package는 디스크 설치용 package.json 절대 경로이며 찾지 못하면 빈 문자열이다. gitPackage는 태그 고정 Git URL이다. 빌드 시 LITEPLAY_GIT_URL이 없거나 비어 있으면 Cargo의 저장소 주소와 버전으로 만든다.
 
 [dispatch](../desktop/src/main.rs)는 `message.type`으로 요청을 구분한다. 다음 표에서 괄호 안 이름은 같은 객체의 필드다.
 

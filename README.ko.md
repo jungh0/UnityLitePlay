@@ -37,15 +37,15 @@ Windows에서는 프로젝트 루트의 세 파일을 용도에 맞게 실행합
 
 ## GitHub에서 설치
 
-1. 프리뷰가 게시되면 이 저장소의 **Releases**에서 같은 버전의 `LitePlay-버전-플랫폼.zip`과 `.sha256` 파일을 받습니다. PowerShell의 `Get-FileHash .\LitePlay-0.1.0-win-x64.zip` 결과를 해당 체크섬과 비교하세요. ZIP 전체를 풀고 Windows에서는 `Start.cmd`, macOS에서는 `app/LitePlay.app`을 실행합니다. macOS 실험 빌드는 Apple 공증을 받지 않았습니다.
+1. [LitePlay 0.1.0 프리뷰](https://github.com/jungh0/UnityLitePlay/releases/tag/v0.1.0)에서 같은 버전의 `LitePlay-버전-플랫폼.zip`과 `.sha256` 파일을 받습니다. PowerShell의 `Get-FileHash .\LitePlay-0.1.0-win-x64.zip` 결과를 해당 체크섬과 비교하세요. ZIP 전체를 풀고 Windows에서는 `Start.cmd`, macOS에서는 `app/LitePlay.app`을 실행합니다. macOS 실험 빌드는 Apple 공증을 받지 않았습니다.
 2. Git을 설치하고 `git --version`이 동작하는지 확인합니다. 새로 설치했다면 Unity Hub와 에디터를 다시 시작합니다.
 3. 앱 오른쪽 위의 **상자 아이콘 → Git URL 복사**를 누릅니다. 같은 주소가 릴리스 설명과 ZIP의 `INSTALL.txt`에도 있습니다.
 4. Unity에서 **Window → Package Manager → + → Install package from git URL**을 선택하고 주소를 붙여 넣어 설치합니다. 패키지 없이도 탭은 보일 수 있습니다. 컴파일이 끝나면 탭에 민트색 **●**가 표시되는지 확인하세요.
 
-[Unity Git 의존성 문법](https://docs.unity3d.com/6000.0/Documentation/Manual/upm-git.html)에 따른 주소 형식입니다. 직접 입력할 때는 소유자, 저장소명과 태그를 실제 값으로 바꾸세요.
+아래 주소를 그대로 복사해도 됩니다.
 
 ```text
-https://github.com/OWNER/REPOSITORY.git?path=/unity-package#v0.1.0
+https://github.com/jungh0/UnityLitePlay.git?path=/unity-package#v0.1.0
 ```
 
 Git으로 설치하면 개발용 소스 폴더를 삭제해도 됩니다. 검수할 때는 압축을 푼 데스크톱 앱을 별도로 실행하세요. 다른 PC에서 의존성을 다시 받으려면 Git과 저장소 접근 권한이 필요합니다. 팀 프로젝트에는 `Packages/manifest.json`과 `Packages/packages-lock.json`을 함께 관리하세요.
@@ -55,7 +55,7 @@ Git으로 설치하면 개발용 소스 폴더를 삭제해도 됩니다. 검수
 - **디스크 설치** — Git 없이도 Package Manager의 **+ → Install package from disk**에서 압축을 푼 `unity-package\package.json`을 선택할 수 있습니다. 이 경우 설치 폴더를 유지하세요.
 - **디스크에서 Git으로 전환** — 기존 로컬 패키지를 Package Manager에서 제거한 뒤 위 Git URL로 설치하세요. 패키지 ID는 `local.liteplay`로 같습니다. 프로젝트의 Packages 폴더에 직접 복사한 패키지가 있다면 변경 내용을 백업하고 중복을 해소하세요.
 - **버전 변경** — 새 릴리스의 앱과 새 태그의 URL을 함께 사용하세요. 태그를 고정하면 새 버전이 자동으로 적용되지 않습니다. 제거할 때는 Package Manager에서 LitePlay를 선택하고 Remove를 누릅니다.
-- **소스에서 실행** — Windows는 소스 루트의 `Debug.cmd`, macOS는 `cargo run --locked --manifest-path desktop/Cargo.toml`을 사용합니다. 일반 소스 빌드는 디스크 설치 안내를 표시합니다.
+- **소스에서 실행** — Windows는 소스 루트의 `Debug.cmd`, macOS는 `cargo run --locked --manifest-path desktop/Cargo.toml`을 사용합니다. 소스 빌드에서도 Git URL을 복사할 수 있습니다. 로컬 패키지 변경을 테스트할 때는 디스크 설치를 선택하세요.
 
 ## 첫 재생
 

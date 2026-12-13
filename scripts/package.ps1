@@ -26,15 +26,17 @@ $build = Join-Path $root "artifacts/build-$([guid]::NewGuid())"
 $bundle = Join-Path $build 'bundle'
 New-Item -ItemType Directory -Path "$bundle/app","$bundle/docs" | Out-Null
 $env:CARGO_TARGET_DIR = Join-Path $root 'desktop/target'
-$env:LITEPLAY_GIT_URL = $null
-if ($Repository) {
-    $url = "https://github.com/$Repository.git?path=/unity-package#v$version"
-    $env:LITEPLAY_GIT_URL = $url
-    Set-Content "$bundle/INSTALL.txt" "Unity Package Manager > + > Install package from git URL`n$url"
-    Set-Content "$build/release.md" "[![Build](https://github.com/$Repository/actions/workflows/release.yml/badge.svg)](https://github.com/$Repository/actions/workflows/release.yml)`n`nUnity Package Manager > **+ > Install package from git URL**`n`n    $url`n`nExtract the ZIP for your platform. Windows: run Start.cmd (WebView2). macOS: launch LitePlay.app (experimental, not notarized, separate Game View)."
-}
 $metadata = cargo metadata --locked --manifest-path desktop/Cargo.toml --format-version 1 --filter-platform $target | ConvertFrom-Json
 if ($LASTEXITCODE -or ($metadata.packages | Where-Object name -eq 'LitePlay').version -ne $version) { throw 'Cargo and UPM versions must match' }
+if (!$Repository) {
+    $source = ($metadata.packages | Where-Object name -eq 'LitePlay').repository
+    if ($source -notmatch '^https://github.com/([A-Za-z0-9-]+/[A-Za-z0-9_.-]+)$') { throw 'Invalid Cargo repository' }
+    $Repository = $Matches[1]
+}
+$url = "https://github.com/$Repository.git?path=/unity-package#v$version"
+$env:LITEPLAY_GIT_URL = $url
+Set-Content "$bundle/INSTALL.txt" "Unity Package Manager > + > Install package from git URL`n$url"
+Set-Content "$build/release.md" "[![Build](https://github.com/$Repository/actions/workflows/release.yml/badge.svg)](https://github.com/$Repository/actions/workflows/release.yml)`n`nUnity Package Manager > **+ > Install package from git URL**`n`n    $url`n`nExtract the ZIP for your platform. Windows: run Start.cmd (WebView2). macOS: launch LitePlay.app (experimental, not notarized, separate Game View)."
 # Keep compiler diagnostics in shipped binaries independent of developer account names.
 $flags = @("--remap-path-prefix=$HOME=/builder","--remap-path-prefix=$root=/src")
 if ($env:CARGO_HOME) { $flags += "--remap-path-prefix=$env:CARGO_HOME=/cargo" }
@@ -92,7 +94,7 @@ if ($windows) {
     codesign --force --sign - $app
     if ($LASTEXITCODE) { throw 'Ad hoc signing failed' }
 }
-if ($Repository -and ![Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes($binary)).Contains($url)) { throw 'Missing Git URL in app' }
+if (![Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes($binary)).Contains($url)) { throw 'Missing Git URL in app' }
 if ($windows) { [IO.Compression.ZipFile]::CreateFromDirectory($bundle,$zip) }
 else {
     ditto -c -k $bundle $zip

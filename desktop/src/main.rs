@@ -159,12 +159,12 @@ fn main() {
             app.manage(shared.clone());
             scan(shared.clone());
             tauri::async_runtime::spawn(async move {
-                for tick in 1u64.. {
-                    tokio::time::sleep(Duration::from_secs(1)).await;
-                    shared.lock().unwrap().expire();
-                    if tick % 10 == 0 {
-                        scan(shared.clone());
+                loop {
+                    for _ in 0..10 {
+                        tokio::time::sleep(Duration::from_secs(1)).await;
+                        shared.lock().unwrap().expire();
                     }
+                    scan(shared.clone());
                 }
             });
             trace("LitePlay ready");

@@ -2,7 +2,7 @@
 
 [한국어](README.ko.md) · [Sample screenshot](docs/media/input-lab.png) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
-[![Windows local build verified](https://img.shields.io/badge/Windows_build-verified-277755)](.github/workflows/release.yml)
+[![Desktop builds](https://github.com/jungh0/UnityLitePlay/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/jungh0/UnityLitePlay/actions/workflows/release.yml)
 [![Apache 2.0](https://img.shields.io/badge/license-Apache_2.0-355683)](LICENSE)
 ![Unity 6 Editor](https://img.shields.io/badge/Unity_6-Editor-30343a)
 ![macOS experimental](https://img.shields.io/badge/macOS-experimental-925311)
@@ -23,9 +23,14 @@ On macOS, install Xcode Command Line Tools, Rust stable and PowerShell 7. Run `p
 
 ## Install in your project
 
-1. When a preview is published, open **Releases** and download the ZIP for your platform and its SHA-256 file. Compare the checksum, then extract the full ZIP.
+1. Open [LitePlay 0.1.0 Preview](https://github.com/jungh0/UnityLitePlay/releases/tag/v0.1.0) and download the ZIP for your platform and its SHA-256 file. Compare the checksum, then extract the full ZIP.
 2. Start `Start.cmd` on Windows or `app/LitePlay.app` on macOS. Windows builds are unsigned. The experimental Mac build is not notarized.
-3. Copy the tagged Git URL from the release notes or `INSTALL.txt`. With Git on PATH, choose **Window → Package Manager → + → Install package from git URL** and paste the URL. The package is editor-only.
+3. With Git on PATH, choose **Window → Package Manager → + → Install package from git URL** in the Unity Editor. Paste the address below or copy it from the package icon in LitePlay.
+
+   ```text
+   https://github.com/jungh0/UnityLitePlay.git?path=/unity-package#v0.1.0
+   ```
+
 4. Wait for a filled mint dot next to the project name. Press Play or attach to a running scene. Use Stop to end play mode. Closing the preview leaves the game running.
 
 For disk installation, select **Install package from disk** and open `unity-package/package.json`. Keep that folder in place. To upgrade from a previously named package, remove the old package first and update both components together. The new package ID is `local.liteplay`.

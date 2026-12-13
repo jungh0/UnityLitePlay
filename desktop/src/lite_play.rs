@@ -222,9 +222,16 @@ impl LitePlay {
         }
     }
     pub fn snapshot(&self) -> Value {
+        let git_url = option_env!("LITEPLAY_GIT_URL")
+            .filter(|url| !url.is_empty())
+            .unwrap_or(concat!(
+                env!("CARGO_PKG_REPOSITORY"),
+                ".git?path=/unity-package#v",
+                env!("CARGO_PKG_VERSION")
+            ));
         let sample = self.sample.as_ref().filter(|_| self.sample_request != 0);
         json!({"list":self.projects.values().collect::<Vec<_>>(),"path":self.projects.get(&self.selected).map(|p|&p.path),
-        "package":self.package,"sample":sample,"sampleRequest":self.sample_request,"gitPackage":option_env!("LITEPLAY_GIT_URL"),"externalView":cfg!(target_os="macos")})
+        "package":self.package,"sample":sample,"sampleRequest":self.sample_request,"gitPackage":git_url,"externalView":cfg!(target_os="macos")})
     }
     fn set_hidden(&mut self, id: &str, hidden: bool) -> Result<(), String> {
         if self.closing {
@@ -356,6 +363,17 @@ impl LitePlay {
 mod tests {
     use super::*;
     use tokio::sync::mpsc::channel;
+    #[test]
+    fn install_url_targets_the_versioned_package() {
+        let state = LitePlay::default().snapshot();
+        let url = state["gitPackage"].as_str().unwrap();
+        assert!(url.starts_with("https://github.com/"));
+        assert!(url.ends_with(concat!(
+            ".git?path=/unity-package#v",
+            env!("CARGO_PKG_VERSION")
+        )));
+    }
+
     #[test]
     fn launcher_only_arms_the_bundled_sample() {
         let mut app = LitePlay {
