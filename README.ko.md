@@ -2,9 +2,15 @@
 
 [English](README.md) · [실행 화면](docs/media/input-lab.png) · [보안 신고](SECURITY.md)
 
-**0.1.0 프리뷰** · Windows x64 · macOS 실험 버전
+**0.2.0 프리뷰** · Windows x64 · macOS 실험 버전
 
-LitePlay는 Unity 6에서 열어 둔 프로젝트를 한 창에서 재생하고 조작하는 데스크톱 앱입니다. 프로젝트마다 탭이 생기고, 게임 화면을 클릭하면 실제 Unity Game View가 마우스와 키보드 입력을 받습니다.
+**LitePlay는 AI와 함께 여러 Unity 프로젝트를 동시에 개발할 때, 한 창에서 프로젝트를 오가며 작업 결과를 확인할 수 있도록 만든 데스크톱 앱입니다.**
+
+프로젝트마다 Unity 에디터를 열어 두면 AI가 코드를 수정할 때마다 해당 창을 찾아 컴파일이 끝났는지 확인하고, 게임을 실행하고, 콘솔을 살펴봐야 합니다. 프로젝트가 늘어날수록 창을 찾고 정리하는 데 드는 시간도 길어집니다.
+
+Windows에서는 각 프로젝트 탭의 **눈 아이콘**을 눌러 Unity 메인 창을 모두 숨길 수 있습니다. 에디터는 백그라운드에서 계속 실행됩니다. 이제 LitePlay에서 탭만 바꿔 가며 컴파일 상태와 콘솔 로그를 확인하고, 씬을 재생하거나 일시 정지할 수 있습니다.
+
+게임 조작에는 Unity의 **네이티브 Game View**를 사용합니다. Windows에서는 실제 Game View를 LitePlay 안에 배치하고 마우스와 키보드 입력을 직접 전달합니다. 화면을 영상으로 인코딩하거나 스트리밍하지 않습니다. macOS 실험 버전에서는 별도의 Game View 창에서 게임을 조작합니다.
 
 **처음에는 PC에 앱을 한 번, 사용할 Unity 프로젝트마다 패키지를 한 번 설치하세요.** 이후에는 Unity에서 프로젝트를 열고 LitePlay를 실행하면 됩니다. Unity 에디터는 게임을 실행하는 동안 켜 두세요.
 
@@ -18,21 +24,21 @@ LitePlay는 Unity 6에서 열어 둔 프로젝트를 한 창에서 재생하고 
 
 | 환경 | 다운로드 | 실행 방법 |
 | --- | --- | --- |
-| Windows x64 | [Windows ZIP](https://github.com/jungh0/UnityLitePlay/releases/download/v0.1.0/LitePlay-0.1.0-win-x64.zip) · [SHA-256](https://github.com/jungh0/UnityLitePlay/releases/download/v0.1.0/LitePlay-0.1.0-win-x64.zip.sha256) | WebView2 Runtime이 필요합니다. 압축을 풀고 `Start.cmd`를 실행합니다. |
-| Apple Silicon Mac | [macOS ZIP](https://github.com/jungh0/UnityLitePlay/releases/download/v0.1.0/LitePlay-0.1.0-macos-arm64.zip) · [SHA-256](https://github.com/jungh0/UnityLitePlay/releases/download/v0.1.0/LitePlay-0.1.0-macos-arm64.zip.sha256) | 압축을 풀고 `app/LitePlay.app`을 실행합니다. 별도 Game View를 사용하는 실험 버전입니다. |
+| Windows x64 | [Windows ZIP](https://github.com/jungh0/UnityLitePlay/releases/download/v0.2.0/LitePlay-0.2.0-win-x64.zip) · [SHA-256](https://github.com/jungh0/UnityLitePlay/releases/download/v0.2.0/LitePlay-0.2.0-win-x64.zip.sha256) | WebView2 Runtime이 필요합니다. 압축을 풀고 `Start.cmd`를 실행합니다. |
+| Apple Silicon Mac | [macOS ZIP](https://github.com/jungh0/UnityLitePlay/releases/download/v0.2.0/LitePlay-0.2.0-macos-arm64.zip) · [SHA-256](https://github.com/jungh0/UnityLitePlay/releases/download/v0.2.0/LitePlay-0.2.0-macos-arm64.zip.sha256) | 압축을 풀고 `app/LitePlay.app`을 실행합니다. 별도 Game View를 사용하는 실험 버전입니다. |
 
-[릴리스 페이지](https://github.com/jungh0/UnityLitePlay/releases/tag/v0.1.0)에서 받을 때는 운영체제 이름이 들어간 ZIP을 선택하세요. **Source code**는 직접 빌드할 때 쓰는 소스입니다. 배포 ZIP은 폴더 구조를 유지한 채 전부 풀어 주세요. Rust나 Visual Studio는 설치할 필요가 없습니다.
+[릴리스 페이지](https://github.com/jungh0/UnityLitePlay/releases/tag/v0.2.0)에서 받을 때는 운영체제 이름이 들어간 ZIP을 선택하세요. **Source code**는 직접 빌드할 때 쓰는 소스입니다. 배포 ZIP은 폴더 구조를 유지한 채 전부 풀어 주세요. Rust나 Visual Studio는 설치할 필요가 없습니다.
 
 실행 전에 아래 명령의 결과를 같은 이름의 `.sha256` 파일 첫 번째 값과 비교하세요. Windows 빌드는 서명되지 않았으며 macOS 빌드는 Apple 공증과 실기 검증을 거치지 않았습니다.
 
 ```powershell
 # Windows PowerShell
-Get-FileHash .\LitePlay-0.1.0-win-x64.zip -Algorithm SHA256
+Get-FileHash .\LitePlay-0.2.0-win-x64.zip -Algorithm SHA256
 ```
 
 ```sh
 # macOS 터미널
-shasum -a 256 LitePlay-0.1.0-macos-arm64.zip
+shasum -a 256 LitePlay-0.2.0-macos-arm64.zip
 ```
 
 ### 2. Unity 프로젝트에 패키지 설치
@@ -42,7 +48,7 @@ shasum -a 256 LitePlay-0.1.0-macos-arm64.zip
 3. 왼쪽 위 **+ → Install package from git URL**을 선택합니다. 아래 주소 전체를 붙여 넣고 **Install**을 누릅니다. LitePlay 오른쪽 위 **상자 → Git URL 복사** 또는 ZIP의 `INSTALL.txt`에서도 같은 주소를 찾을 수 있습니다.
 
 ```text
-https://github.com/jungh0/UnityLitePlay.git?path=/unity-package#v0.1.0
+https://github.com/jungh0/UnityLitePlay.git?path=/unity-package#v0.2.0
 ```
 
 설치 후 Package Manager의 **In Project**에서 **LitePlay**(`local.liteplay`)를 확인하세요. 컴파일이 끝나고 LitePlay의 프로젝트 탭에 **민트색 ●**가 뜨면 연결된 것입니다. 패키지는 에디터 전용입니다.
@@ -91,7 +97,7 @@ Windows에서는 LitePlay에서 재생할 때 기존 Game View에 일시적으�
 | 증상 | 확인할 내용 |
 | --- | --- |
 | 프로젝트가 안 보입니다 | 같은 PC에서 Unity 프로젝트가 열려 있는지 확인하고 약 10초 기다립니다. `--no-discovery`로 실행했다면 직접 연결된 프로젝트만 보입니다. |
-| Git 설치가 실패합니다 | Git이 PATH에 있는지, 주소에 `?path=/unity-package#v0.1.0`까지 들어갔는지 확인합니다. Git 사용이 어려우면 디스크 설치를 이용하세요. |
+| Git 설치가 실패합니다 | Git이 PATH에 있는지, 주소에 `?path=/unity-package#v0.2.0`까지 들어갔는지 확인합니다. Git 사용이 어려우면 디스크 설치를 이용하세요. |
 | 탭은 보이는데 재생이 안 됩니다 | 탭 표시를 확인하고 Unity 컴파일과 패키지 로딩이 끝날 때까지 기다립니다. Unity Console의 첫 번째 컴파일 오류부터 해결하세요. |
 | 재생 중인데 화면이 비어 있습니다 | 설치 안내 창을 닫고 **게임 연결**을 누릅니다. Windows에서 입력만 된다면 Direct3D 11과 패키지 버전을 확인합니다. Mac은 별도 창을 사용합니다. |
 | 키보드 입력이 안 됩니다 | 게임 화면을 클릭해 포커스를 주고 일시 정지 상태인지 확인합니다. |
@@ -100,7 +106,23 @@ Windows에서는 LitePlay에서 재생할 때 기존 Game View에 일시적으�
 
 ## 업데이트와 제거
 
-**0.1.0은 자동 업데이트를 지원하지 않습니다.** 주소 끝의 `#v0.1.0`이 설치 버전을 고정합니다. 하단 회전 화살표는 Unity 프로젝트 변경을 반영하는 버튼입니다.
+### 앱에서 새 버전 확인
+
+> **0.1.0 사용자**는 0.2.0 데스크톱 ZIP을 한 번 직접 받아 실행하세요. 기존 공식 Git 주소로 설치한 프로젝트 탭에서 **↓ 패키지**를 누르면 해당 프로젝트도 업데이트됩니다.
+
+앱을 열 때와 이후 6시간마다 GitHub 릴리스를 확인합니다. **상자 → 새 버전 자동 확인**에서 끄거나 **지금 확인**으로 직접 조회할 수 있습니다. 확인만으로 앱이나 프로젝트 파일을 바꾸지 않습니다.
+
+| 상단 표시 | 한 번 클릭하면 |
+| --- | --- |
+| ↓ 앱 | 실행 중인 플랫폼의 ZIP을 다운로드하고 SHA-256을 확인한 뒤 앱을 교체하고 재시작합니다. 앱 폴더에 쓰기 권한이 필요합니다. |
+| 탭의 ↑와 ↓ 패키지 | 해당 탭을 선택하고 **↓ 패키지**를 누르면 그 프로젝트의 공식 Git 패키지만 갱신합니다. 재생·일시 정지 중이면 정지를 누르세요. 컴파일이 끝나면 작업이 시작됩니다. |
+| 대기 취소 | Unity에 설치 요청을 보내기 전까지 예약을 취소합니다. |
+
+두 업데이트가 모두 보이면 앱을 먼저 교체한 다음 프로젝트별로 패키지를 갱신하세요. 패키지 작업 중에는 앱 교체가 잠깁니다. 팀 프로젝트의 Git 변경 목록에서 `Packages/manifest.json`과 `Packages/packages-lock.json`을 확인하세요. 디스크 설치, 내장 패키지와 다른 저장소의 패키지는 직접 관리합니다. 앱을 교체해도 ZIP에 동봉된 로컬 패키지는 그대로입니다.
+
+### 수동 업데이트
+
+주소 끝의 `#v0.2.0`이 설치 버전을 고정합니다. 하단 회전 화살표는 Unity 프로젝트 변경을 반영하는 버튼입니다.
 
 1. [Releases](https://github.com/jungh0/UnityLitePlay/releases)에서 새 버전의 ZIP을 받아 별도 폴더에 풉니다. 기존 LitePlay를 종료하고 새 앱을 실행합니다.
 2. 각 프로젝트에서 재생을 멈추고 **Install package from git URL**에 새 릴리스의 주소를 입력합니다. 같은 패키지 ID를 Git으로 업데이트할 때는 기존 패키지를 먼저 삭제할 필요가 없습니다.
@@ -111,7 +133,7 @@ Windows에서는 LitePlay에서 재생할 때 기존 Game View에 일시적으�
 
 ## 샘플로 바로 디버깅
 
-샘플은 [소스 ZIP](https://github.com/jungh0/UnityLitePlay/archive/refs/tags/v0.1.0.zip)에 포함됩니다. 소스 전체를 풀고 Unity Hub에서 `sample/` 폴더를 추가해 Unity 6000.0.68f1로 엽니다. 옆에 있는 `unity-package/`를 자동으로 참조하므로 패키지는 따로 설치할 필요가 없습니다.
+샘플은 [소스 ZIP](https://github.com/jungh0/UnityLitePlay/archive/refs/tags/v0.2.0.zip)에 포함됩니다. 소스 전체를 풀고 Unity Hub에서 `sample/` 폴더를 추가해 Unity 6000.0.68f1로 엽니다. 옆에 있는 `unity-package/`를 자동으로 참조하므로 패키지는 따로 설치할 필요가 없습니다.
 
 배포 앱에서 **sample → 재생**을 누르세요. 빈 씬에서도 [Input Lab](sample/Assets/InputLab.cs)이 시작됩니다. 화면을 클릭하면 궤도 중심이 이동하고 스페이스바를 누르면 회전 방향과 색이 바뀝니다. 화면의 CLICK과 SPACE 숫자가 올라가면 입력이 정상입니다.
 

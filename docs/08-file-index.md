@@ -2,7 +2,7 @@
 
 경로는 저장소 루트 기준이다. 제품 코드, 설정, 문서와 개발용 샘플을 포함한다. DLL과 아이콘은 바이너리이며 빌드·로딩 참조를 확인한다. Cargo.lock과 packages-lock.json은 의존성 해석 결과다. 파일 추가·이동·삭제와 역할 변경을 같은 변경에서 반영한다.
 
-2026-12-13 기준 공개 후보 73개는 텍스트 68개와 바이너리 5개다. 바이너리는 ICO, PNG 두 장, 샘플 GIF와 Windows DLL이다. DLL은 동일한 로컬 MSVC 환경에서 다시 빌드한 결과와 바이트 단위로 일치했다.
+2026-12-13 기준 공개 후보 74개는 텍스트 69개와 바이너리 5개다. 바이너리는 ICO, PNG 두 장, 샘플 GIF와 Windows DLL이다. DLL은 동일한 로컬 MSVC 환경에서 다시 빌드한 결과와 바이트 단위로 일치했다.
 
 ## 시작과 문서
 
@@ -15,7 +15,7 @@
 | `.github/pull_request_template.md` | 기여 시 테스트·문서·개인정보 검토 목록 |
 | `scripts/check-public.py` | Git 공개 후보와 지정 ZIP의 경로·자격 증명 패턴 및 체크섬 검사 |
 | `scripts/package.ps1` | 플랫폼별 빌드, 버전·URL 검증과 ZIP 및 SHA-256 생성 |
-| `scripts/install-ui.test.cjs` | 설치 복사, 탭·창 숨김, 컴파일 표시, 재생과 샘플 요청의 모의 검사 |
+| `scripts/install-ui.test.cjs` | 설치 복사, 탭·창 숨김, 업데이트 알림과 취소, 컴파일 표시, 재생과 샘플 요청의 모의 검사 |
 | `LICENSE` | Apache License 2.0 원문 |
 | `CONTRIBUTING.md` | 기여, 테스트와 릴리스 기준 |
 | `.gitignore` | 앱 게시물, 실험 폴더, 빌드 결과와 로컬 비밀 파일 제외 |
@@ -53,8 +53,9 @@
 | `desktop/icon.png` | Tauri 번들 설정에서 참조하는 PNG 아이콘 |
 | `desktop/src/main.rs` | 진입점, 검색, UI 명령, 종료 처리 |
 | `desktop/src/discovery.rs` | 실행 중인 Unity PID와 경로 수집, 패키지 등록 확인과 검사 |
-| `desktop/src/lite_play.rs` | 프로젝트 상태, Unity 메인 창 제어, CLI와 단위 테스트 |
+| `desktop/src/lite_play.rs` | 프로젝트 상태와 패키지 업데이트 대기, Unity 메인 창 제어, CLI와 단위 테스트 |
 | `desktop/src/ipc.rs` | Windows 파이프, macOS 소켓과 세션 관리 |
+| `desktop/src/updates.rs` | GitHub 릴리스 조회, 버전과 해시 검사, 앱 교체와 복구, 0.1.0 Git 의존성 이전 및 테스트 |
 | `desktop/src/stage.rs` | 호스트 배치와 GPU 뷰 수명 |
 | `desktop/UI/index.html` | 검수 화면, 아이콘과 연결 대화상자 |
 | `desktop/UI/app.js` | 프로젝트 선택, 버튼 상태, 좌표와 메시지 |
@@ -78,7 +79,7 @@
 | `unity-package/Runtime.meta` | Runtime 폴더 식별자 |
 | `unity-package/Runtime/LitePlay.asmdef` | Editor 전용 어셈블리 정의 |
 | `unity-package/Runtime/LitePlay.asmdef.meta` | 어셈블리 임포터 정보 |
-| `unity-package/Runtime/Bridge.cs` | 연결, 명령 실행과 상태 보고 |
+| `unity-package/Runtime/Bridge.cs` | 연결, 명령 실행, UPM 업데이트와 설치 버전 보고 |
 | `unity-package/Runtime/Bridge.cs.meta` | 브리지 스크립트 식별자 |
 | `unity-package/Runtime/PlayFocus.cs` | Windows에서 LitePlay 재생 전환 시 Game View 포커스 설정 보관과 복원 |
 | `unity-package/Runtime/PlayFocus.cs.meta` | 포커스 처리 스크립트 식별자 |

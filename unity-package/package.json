@@ -1,7 +1,7 @@
 {
   "name": "local.liteplay",
   "displayName": "LitePlay",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Connect the Unity Editor on Windows or macOS to LitePlay for local Game View previews, playback controls and screenshots.",
   "license": "Apache-2.0",
   "keywords": ["editor", "preview", "game-view"],

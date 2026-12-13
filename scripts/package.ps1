@@ -39,7 +39,25 @@ if (!$Repository) {
 $url = "https://github.com/$Repository.git?path=/unity-package#v$version"
 $env:LITEPLAY_GIT_URL = $url
 Set-Content "$bundle/INSTALL.txt" "Unity Package Manager > + > Install package from git URL`n$url"
-Set-Content "$build/release.md" "[![Build](https://github.com/$Repository/actions/workflows/release.yml/badge.svg)](https://github.com/$Repository/actions/workflows/release.yml)`n`nUnity Package Manager > **+ > Install package from git URL**`n`n    $url`n`nExtract the ZIP for your platform. Windows: run Start.cmd (WebView2). macOS: launch LitePlay.app (experimental, not notarized, separate Game View)."
+Set-Content "$build/release.md" @"
+[![Build](https://github.com/$Repository/actions/workflows/release.yml/badge.svg)](https://github.com/$Repository/actions/workflows/release.yml)
+
+### Install LitePlay $version
+
+Download the ZIP for your platform and compare its SHA-256 checksum. Extract the entire folder. Run **Start.cmd** on Windows x64 or **app/LitePlay.app** on Apple Silicon (experimental, not notarized).
+
+In Unity Package Manager, choose **+ > Install package from git URL** and paste this address.
+
+    $url
+
+### Upgrading from 0.1.0
+
+Download the desktop app manually once. Select each project with an official Git installation and click the package update button. Stop play mode to let a pending update proceed. Local disk packages remain under your control.
+
+LitePlay checks for new releases on launch and every six hours. Installation requires a click. Use the package menu to disable automatic checks.
+
+[Getting started](https://github.com/$Repository/blob/v$version/README.md) | [Korean guide](https://github.com/$Repository/blob/v$version/README.ko.md)
+"@
 # Keep compiler diagnostics in shipped binaries independent of developer account names.
 $flags = @("--remap-path-prefix=$HOME=/builder","--remap-path-prefix=$root=/src")
 if ($env:CARGO_HOME) { $flags += "--remap-path-prefix=$env:CARGO_HOME=/cargo" }

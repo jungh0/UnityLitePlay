@@ -2,10 +2,10 @@
 
 Unity 6 Editor only. Windows x64 embeds a real Game View, with GPU sharing on Direct3D 11. The experimental macOS implementation opens a separate Unity Game View. Input goes to Unity directly.
 
-Choose **+ → Install package from git URL** in Package Manager. Paste the address below for [LitePlay 0.1.0](https://github.com/jungh0/UnityLitePlay/releases/tag/v0.1.0). Git must be available on PATH. No source checkout is required. To update, install the new release URL.
+Choose **+ → Install package from git URL** in Package Manager. Paste the address below for [LitePlay 0.2.0](https://github.com/jungh0/UnityLitePlay/releases/tag/v0.2.0). Git must be available on PATH. No source checkout is required. To update an official Git install, select the project tab in LitePlay 0.2.0 or later and click the package update button. You can also install the new release URL manually.
 
 ```text
-https://github.com/jungh0/UnityLitePlay.git?path=/unity-package#v0.1.0
+https://github.com/jungh0/UnityLitePlay.git?path=/unity-package#v0.2.0
 ```
 
 For an offline package source, extract the desktop ZIP and choose **Install package from disk**. Select `unity-package/package.json` and keep that folder in place. Unity references this local directory.

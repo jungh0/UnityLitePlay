@@ -24,6 +24,13 @@
     <span class="sr" id="count"></span>
     <nav aria-label="실행 중인 Unity 프로젝트"></nav>
     <span id="windowError" role="alert"></span>
+    <span id="updateNotice" role="status"></span>
+    <button id="updateApp" class="upgrade" hidden>
+      <svg viewBox="0 0 24 24"><path d="M12 3V16M6 10L12 16L18 10M4 16V21H20V16"/></svg>앱
+    </button>
+    <button id="updatePackage" class="upgrade" hidden>
+      <svg viewBox="0 0 24 24"><path d="M12 3V16M6 10L12 16L18 10M4 16V21H20V16"/></svg><span id="packageAction">패키지</span>
+    </button>
     <button id="editorWindow" hidden aria-label="Unity 창 숨기기" title="Unity 창 숨기기">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M2 12Q6 5 12 5T22 12Q18 19 12 19T2 12Z"/>
@@ -97,9 +104,17 @@
   <pre id="logs" hidden tabindex="0" aria-label="Unity 콘솔"></pre>
   <dialog aria-labelledby="instructions">
     <form method="dialog">
-      <h2 id="instructions">Unity Package Manager</h2>
+      <h2 id="instructions">LitePlay · 연결 및 업데이트</h2>
       <button title="닫기" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M5 5L19 19M19 5L5 19"/></svg></button>
     </form>
+    <section id="updates">
+      <div class="checkRow">
+        <label><input type="checkbox" id="automatic"> 새 버전 자동 확인</label>
+        <button type="button" id="checkUpdates">지금 확인</button>
+      </div>
+      <p id="versions"></p>
+      <span id="updateResult" role="status"></span>
+    </section>
     <section id="gitInstall" hidden>
       <h3>+ Install package from git URL</h3>
       <textarea readonly id="gitUrl" aria-label="Git 설치 URL" rows="2"></textarea>

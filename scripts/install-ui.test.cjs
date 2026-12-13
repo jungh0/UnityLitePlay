@@ -91,7 +91,7 @@ test("refresh indicator follows compilation of the selected project only", () =>
 
 test("release copies only the pinned Git URL and keeps local installation available", () => {
   const ui = loadUI();
-  const url = "https://github.com/example/LitePlay.git?path=/unity-package#v0.1.0";
+  const url = "https://github.com/example/LitePlay.git?path=/unity-package#v0.2.0";
   ui.publish(url);
   assert.equal(ui.element("#gitInstall").hidden, false);
   assert.equal(ui.copy("#quick"), url);
@@ -169,4 +169,48 @@ test("stage starts once and the central control follows the player state", () =>
   assert.equal(pause.title, "재개");
   pause.onclick();
   assert.deepEqual(ui.messages.filter(m => ["pause", "resume"].includes(m.type)).map(m => m.type), ["pause", "resume"]);
+});
+
+test("update controls check once, target the selected project and support cancel", () => {
+  const ui = loadUI();
+  const updates = { version: "0.9.0", latest: "0.10.0", available: true, installed: true };
+  const project = { path: "/A", status: "playing", packageVersion: "0.9.0", canUpdate: true };
+  const show = () => ui.update({ list: [project], updates });
+  show(); show();
+  assert.equal(ui.messages.filter(m => m.type === "checkUpdates").length, 1);
+  const app = ui.element("#updateApp"), pkg = ui.element("#updatePackage");
+  assert.equal(app.hidden, false);
+  assert.equal(pkg.hidden, false);
+  pkg.onclick();
+  assert.equal(ui.messages.at(-1).type, "updatePackage");
+  assert.equal(ui.messages.at(-1).path, "/A");
+  assert.equal(ui.messages.at(-1).version, "0.10.0");
+  project.updateTarget = "0.10.0";
+  show();
+  assert.equal(app.disabled, true);
+  pkg.onclick();
+  assert.equal(ui.messages.at(-1).type, "cancelUpdate");
+  project.submitted = true;
+  show();
+  assert.equal(pkg.disabled, true);
+  project.updateTarget = "";
+  project.packageVersion = "0.10.0";
+  show();
+  assert.equal(pkg.hidden, true);
+  app.onclick();
+  assert.equal(ui.messages.at(-1).type, "updateApp");
+  assert.equal(ui.messages.at(-1).version, "0.10.0");
+});
+
+test("manual checks work with automatic checks off and local packages stay untouched", () => {
+  const ui = loadUI();
+  ui.element("#automatic").checked = false;
+  ui.element("#automatic").onchange();
+  ui.update({ list: [{ path: "/sample", status: "ready", packageVersion: "0.1.0", canUpdate: false }],
+    updates: { version: "0.1.0", latest: "0.2.0", available: true, installed: false } });
+  assert.equal(ui.messages.some(m => m.type === "checkUpdates"), false);
+  assert.equal(ui.element("#updatePackage").hidden, true);
+  assert.equal(ui.element("#updateApp").hidden, true);
+  ui.element("#checkUpdates").onclick();
+  assert.equal(ui.messages.at(-1).type, "checkUpdates");
 });

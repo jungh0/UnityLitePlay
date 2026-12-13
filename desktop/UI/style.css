@@ -230,3 +230,13 @@ section button, #quick {
 }
 section button { color: var(--mint); background: #253b35; margin-right: 8px }
 section button svg, #quick svg { width: 16px; height: 16px }
+.upgrade { width: auto; padding: 0 9px; color: var(--mint); gap: 4px; font-size: 12px }
+.upgrade svg { width: 16px; height: 16px }
+#updateNotice { max-width: 22vw; font-size: 12px; color: var(--mint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+#updates { border-bottom: 1px solid #41474e; padding: 14px 0 }
+.checkRow { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px }
+.checkRow button { margin: 0 }
+#automatic { accent-color: var(--mint); vertical-align: middle; margin: 0 6px 0 0 }
+#versions { line-height: 1.6; margin: 0; overflow-wrap: anywhere }
+#updateResult { display: block; overflow-wrap: anywhere }
+nav button[data-upgrade=true]::after { content: '↑'; color: var(--mint) }

@@ -7,7 +7,13 @@
 ![Unity 6 Editor](https://img.shields.io/badge/Unity_6-Editor-30343a)
 ![macOS experimental](https://img.shields.io/badge/macOS-experimental-925311)
 
-Play a scene, switch projects and test input without bringing a full editor layout to the foreground. LitePlay is a desktop companion for the Unity Editor. Your clicks and keystrokes go to the actual Game View.
+**LitePlay brings multiple Unity projects into one window so you can test changes while AI coding assistants work across projects.**
+
+Each project has its own Unity Editor window. Every time an assistant changes a script, you have to find the right window, check whether compilation finished, run the scene and read the console. With several projects open, keeping track of those windows becomes a job of its own.
+
+On Windows, click the **eye icon** on each project tab to hide all the main editor windows. The editors keep running in the background. Switch tabs in LitePlay to check compilation, inspect logs and play or pause each scene.
+
+LitePlay uses Unity’s **native Game View**. On Windows, it embeds the view inside LitePlay and sends mouse and keyboard input directly to it. There’s no video encoding or streaming. The experimental macOS build opens a separate Game View for interaction.
 
 ![Input Lab running in LitePlay on Windows. Clicks move the orbit and Space reverses it.](docs/media/demo.gif)
 
@@ -19,23 +25,23 @@ Play a scene, switch projects and test input without bringing a full editor layo
 
 ### 1. Start the desktop app
 
-| Platform | LitePlay 0.1.0 Preview | Launch |
+| Platform | LitePlay 0.2.0 Preview | Launch |
 | --- | --- | --- |
-| Windows x64 | [Windows ZIP](https://github.com/jungh0/UnityLitePlay/releases/download/v0.1.0/LitePlay-0.1.0-win-x64.zip) · [SHA-256](https://github.com/jungh0/UnityLitePlay/releases/download/v0.1.0/LitePlay-0.1.0-win-x64.zip.sha256) | Install WebView2 Runtime if needed. Run `Start.cmd`. |
-| Apple Silicon Mac | [macOS ZIP](https://github.com/jungh0/UnityLitePlay/releases/download/v0.1.0/LitePlay-0.1.0-macos-arm64.zip) · [SHA-256](https://github.com/jungh0/UnityLitePlay/releases/download/v0.1.0/LitePlay-0.1.0-macos-arm64.zip.sha256) | Open `app/LitePlay.app`. The Mac preview uses a separate Game View and still needs testing on a physical Mac. |
+| Windows x64 | [Windows ZIP](https://github.com/jungh0/UnityLitePlay/releases/download/v0.2.0/LitePlay-0.2.0-win-x64.zip) · [SHA-256](https://github.com/jungh0/UnityLitePlay/releases/download/v0.2.0/LitePlay-0.2.0-win-x64.zip.sha256) | Install WebView2 Runtime if needed. Run `Start.cmd`. |
+| Apple Silicon Mac | [macOS ZIP](https://github.com/jungh0/UnityLitePlay/releases/download/v0.2.0/LitePlay-0.2.0-macos-arm64.zip) · [SHA-256](https://github.com/jungh0/UnityLitePlay/releases/download/v0.2.0/LitePlay-0.2.0-macos-arm64.zip.sha256) | Open `app/LitePlay.app`. The Mac preview uses a separate Game View and still needs testing on a physical Mac. |
 
-On the [release page](https://github.com/jungh0/UnityLitePlay/releases/tag/v0.1.0), choose the ZIP named for your platform. **Source code** is for building the app or trying the sample. The prebuilt app needs no Rust toolchain. Windows builds are unsigned and the Mac app is not notarized.
+On the [release page](https://github.com/jungh0/UnityLitePlay/releases/tag/v0.2.0), choose the ZIP named for your platform. **Source code** is for building the app or trying the sample. The prebuilt app needs no Rust toolchain. Windows builds are unsigned and the Mac app is not notarized.
 
 Before launching, compare the hash below with the first value in the matching `.sha256` file. Extract the **entire ZIP**, keeping the folders together.
 
 ```powershell
 # Windows PowerShell
-Get-FileHash .\LitePlay-0.1.0-win-x64.zip -Algorithm SHA256
+Get-FileHash .\LitePlay-0.2.0-win-x64.zip -Algorithm SHA256
 ```
 
 ```sh
 # macOS Terminal
-shasum -a 256 LitePlay-0.1.0-macos-arm64.zip
+shasum -a 256 LitePlay-0.2.0-macos-arm64.zip
 ```
 
 ### 2. Install the Unity package
@@ -45,7 +51,7 @@ shasum -a 256 LitePlay-0.1.0-macos-arm64.zip
 3. Paste the full URL below and click **Install**. You can also copy it from the package icon in LitePlay or from `INSTALL.txt` in the ZIP.
 
 ```text
-https://github.com/jungh0/UnityLitePlay.git?path=/unity-package#v0.1.0
+https://github.com/jungh0/UnityLitePlay.git?path=/unity-package#v0.2.0
 ```
 
 Look for **LitePlay** (`local.liteplay`) under **In Project**. Wait for compilation and a **filled mint dot** beside your project in LitePlay. The package runs only in the editor. Git installation requires no local source checkout.
@@ -94,14 +100,26 @@ On Windows, LitePlay temporarily applies **Play Unfocused** to existing Game Vie
 | Symptom | What to check |
 | --- | --- |
 | No project tabs | Open the project on the same computer and allow about 10 seconds for discovery. With `--no-discovery`, only directly connected editors appear. |
-| Git installation fails | Check Git on PATH and include the full `?path=/unity-package#v0.1.0` suffix. Disk installation also works. |
+| Git installation fails | Check Git on PATH and include the full `?path=/unity-package#v0.2.0` suffix. Disk installation also works. |
 | A tab appears but Play is disabled | Discovery can find projects before the package loads. Check the dot, wait for compilation and resolve the first Unity Console error. |
 | Empty preview during play | Close the installation dialog and click Connect. If input works without video on Windows, check Direct3D 11 and the package version. On Mac, look for the separate Game View. |
 | Keys do nothing | Click inside the Game View and check that the scene is running and unpaused. |
 
 ## Updates and removal
 
-**Version 0.1.0 uses manual updates.** The Git URL pins the package to `v0.1.0`. The circular arrows refresh project assets. They do not download releases.
+### In-app updates
+
+**Upgrading from 0.1.0?** Download the 0.2.0 desktop ZIP once and launch it. Select a project using the official 0.1.0 Git URL and click **↓ 패키지** to update that project.
+
+LitePlay checks GitHub on launch and every six hours. Open the package menu to turn off **새 버전 자동 확인** or choose **지금 확인** to check manually. Installation requires a click.
+
+- **↓ 앱** downloads the release for your platform, verifies the ZIP against GitHub's SHA-256 digest, replaces the desktop app and restarts it. Use a writable folder and keep the distribution layout.
+- **↑ on a project tab** signals a newer package. Select the tab and click **↓ 패키지** to update its official Git dependency. Stop play mode, including paused sessions. Pending updates wait for compilation. Use **대기 취소** to cancel before submission.
+- If both are available, update the app first and then each project. Review the project's manifest and lock file. Local packages, embedded packages and forks remain under manual control. The app update leaves the bundled disk package untouched.
+
+### Manual updates
+
+The Git URL pins the package to `v0.2.0`. The circular arrows refresh project assets. They do not download releases.
 
 1. Get the matching app ZIP and Git URL from [Releases](https://github.com/jungh0/UnityLitePlay/releases). Close LitePlay, extract to a new folder and start the new app.
 2. Stop play mode in each project. Use **Install package from git URL** again with the new release URL. You can update the same Git package in place.
@@ -112,7 +130,7 @@ To uninstall, select **LitePlay → Remove** in Package Manager for each project
 
 ## Try the sample
 
-Download the [source ZIP](https://github.com/jungh0/UnityLitePlay/archive/refs/tags/v0.1.0.zip) and extract it. Add the `sample/` folder in Unity Hub and open it with **6000.0.68f1**. Keep the sibling `unity-package/` folder in place. The sample already references it.
+Download the [source ZIP](https://github.com/jungh0/UnityLitePlay/archive/refs/tags/v0.2.0.zip) and extract it. Add the `sample/` folder in Unity Hub and open it with **6000.0.68f1**. Keep the sibling `unity-package/` folder in place. The sample already references it.
 
 Start the prebuilt app, select **sample** and press **Play**. An empty scene is fine. Click to move the orbit, then press **Space** to reverse it. Check the CLICK and SPACE counters, change orientation and try pausing and resuming.
 

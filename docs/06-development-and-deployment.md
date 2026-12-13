@@ -18,7 +18,7 @@ Windows의 [Build.cmd](../Build.cmd)는 기본 Windows PowerShell 5.1로 패키�
 
 ## 패키징과 자동 검사
 
-[패키징 스크립트](../scripts/package.ps1)는 Rust 호스트가 Windows x64 MSVC 또는 macOS arm64·x64일 때 실행된다. 패키지 이름과 점으로 구분한 세 숫자로 된 버전(`0.1.0` 등), Cargo 버전, Apache 라이선스 파일 일치 여부를 확인한다. 포함된 DLL은 x64 형식과 세 심벌 문자열을 검사한다. DLL은 별도로 빌드해야 한다. macOS에서는 PowerShell 7로 실행한다. 패키징 시 Cargo의 대소문자만 다른 기능 이름을 구분해 읽는다.
+[패키징 스크립트](../scripts/package.ps1)는 Rust 호스트가 Windows x64 MSVC 또는 macOS arm64·x64일 때 실행된다. 패키지 이름과 점으로 구분한 세 숫자로 된 버전(`0.2.0` 등), Cargo 버전, Apache 라이선스 파일 일치 여부를 확인한다. 포함된 DLL은 x64 형식과 세 심벌 문자열을 검사한다. DLL은 별도로 빌드해야 한다. macOS에서는 PowerShell 7로 실행한다. 패키징 시 Cargo의 대소문자만 다른 기능 이름을 구분해 읽는다.
 
 - `-Repository OWNER/REPO`를 주면 패키지 버전 앞에 v를 붙여 Git 설치 주소를 만든다. `-Tag`를 명시하면 저장소가 필요하고 태그도 이 값과 일치해야 한다. 저장소를 생략하면 Cargo의 `repository`를 사용한다. 앱과 ZIP의 `INSTALL.txt`에 같은 주소가 들어간다. 태그가 공개되어야 해당 주소로 설치할 수 있다.
 - 디버그와 패키징 스크립트는 `CARGO_TARGET_DIR`을 `desktop/target`으로 정한다. 패키징은 `CARGO_ENCODED_RUSTFLAGS`에 홈, 소스 루트와 별도 지정한 `CARGO_HOME`의 경로 치환 옵션을 설정한다.
@@ -45,3 +45,9 @@ Windows 포커스 회귀 검사에서는 샘플의 Game View 설정을 확인한
 | 샘플 시작 실패 | StartSampleUnity.cmd는 Unity만 연다. 이미 열린 샘플은 중복 실행하지 않는다. 콘솔 오류와 Unity 경로를 확인한다. Windows에서는 Temp/UnityLockfile을 독점 읽기할 수 있으면 다시 연다. macOS는 파일이 남아 있으면 실행 중으로 판단하므로 실제 에디터 프로세스도 확인한다. |
 
 기본 로그는 [저장 위치](04-protocol.md#저장-위치)에 있다. `LITEPLAY_TRACE=1`은 Windows의 스테이지 좌표와 GPU 제출 수를 추가 기록한다. 디버그 스크립트가 앱을 새로 시작할 때 켠다. 장시간 사용 시 로그 크기를 확인한다.
+
+## 업데이트 검증
+
+릴리스 ZIP의 이름과 내부 경로는 [업데이트 코드](../desktop/src/updates.rs)의 입력이다. GitHub API가 돌려주는 자산의 SHA-256, 크기 및 공식 URL을 확인한다. `cargo test`는 버전 선택, 손상 파일 거부, 교체 실패 복구, 패키지 대기 및 취소를 오프라인으로 검사한다. Windows에서는 실행 중인 테스트 파일 교체와 새 프로세스 실행도 검사한다.
+
+네트워크 검증이 허용된 경우 `cargo test --locked --manifest-path desktop/Cargo.toml public_release_download_and_digest -- --ignored`로 공개 ZIP을 임시 폴더에 풀어 본다. 이 테스트는 앱을 설치하거나 실행하지 않는다. 실제 버전 간 검증에는 서로 다른 두 릴리스가 필요하다. 별도 프로젝트에서 패키지 변경 전후의 Git 태그와 잠금 파일, Unity 재연결과 앱 재시작을 확인한다.

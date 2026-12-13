@@ -13,3 +13,11 @@ LitePlay runs on a trusted desktop. The editor package sends project paths, stat
 Use `--no-discovery` to skip process and Unity CLI discovery when recording a demo. Connected editors can still appear. Close unrelated connected sessions and inspect every frame before publishing. Logs under `~/.LitePlay`, screenshots, tooltips and clipboard contents can contain private information.
 
 Compare release hashes before opening a ZIP. The Windows binaries are unsigned and the experimental Mac app is ad hoc signed. See [known limitations](docs/07-security-and-known-issues.md).
+
+## Updates
+
+Updater-enabled builds contact the public GitHub Releases API at launch and every six hours unless disabled in the package menu. The request does not include project paths, logs or credentials. GitHub receives ordinary network metadata including the client IP address. A manual check uses the same endpoint.
+
+A click authorizes one installation. The desktop updater trusts the official repository and GitHub over HTTPS. It requires a matching asset name, URL, size and API SHA-256 digest. This does not provide independent publisher authentication if the release account is compromised. Only the executable or Mac bundle is replaced. Keep a known-good archive for recovery.
+
+Package updates change the selected project's official Git pin through Unity Package Manager. For the original 0.1.0 bridge, LitePlay checks the editor PID and path and replaces only the exact official dependency in the manifest. Check the resulting manifest and lock file before committing. If resolution fails, restore the previous pin using Package Manager.

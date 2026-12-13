@@ -2,6 +2,11 @@ const $ = (q) => document.querySelector(q);
 const send = (type, data = {}) =>
   window.__TAURI__.core.invoke("dispatch", { message: { type, ...data } })
     .catch(error => {
+      if (["checkUpdates","updatePackage","updateApp","cancelUpdate"].includes(type)) {
+        updateError = String(error);
+        renderUpdates();
+        return false;
+      }
       if (type === "hide" || type === "show") {
         $("#windowError").textContent = String(error);
         return false;
@@ -66,7 +71,81 @@ function packageState(p) {
   if (p.packageInstalled === false) return ["missing", "미설치"];
   return ["unknown", "확인 필요"];
 }
+let updates = {}, updateError = "", previousMessage = "", noticeUntil = 0, nextCheck = 0;
+const automatic = $("#automatic");
+automatic.checked = localStorage.getItem("autoCheck") !== "off";
+function checkUpdates() {
+  if (updates.busy) return;
+  updateError = "";
+  nextCheck = Date.now() + 6 * 60 * 60 * 1000;
+  send("checkUpdates");
+}
+automatic.onchange = () => {
+  localStorage.setItem("autoCheck", automatic.checked ? "on" : "off");
+  if (automatic.checked) checkUpdates();
+};
+$("#checkUpdates").onclick = checkUpdates;
+function packageUpgrade(p) {
+  if (!p || !updates.latest || !/^\d+\.\d+\.\d+$/.test(p.packageVersion)) return false;
+  const old = p.packageVersion.split(".").map(Number);
+  const diff = updates.latest.split(".").map((n,i) => Number(n) - old[i]);
+  return diff.find(n => n !== 0) > 0;
+}
+function renderUpdates() {
+  const p = list.find(x => x.path === current);
+  const app = $("#updateApp"), pkg = $("#updatePackage");
+  const waiting = p?.updateTarget && !p.submitted;
+  const active = list.some(x => x.updateTarget);
+  app.hidden = !updates.available || !updates.installed;
+  app.disabled = !!updates.busy || active;
+  app.title = active ? "패키지 작업 완료 후 앱 업데이트 가능" :
+    `앱 ${updates.version} → ${updates.latest} 업데이트 후 재시작`;
+  pkg.hidden = !(p?.canUpdate && packageUpgrade(p)) && !p?.updateTarget;
+  pkg.disabled = !!updates.busy || (!!p?.updateTarget && !waiting);
+  $("#packageAction").textContent = waiting ? "대기 취소" : "패키지";
+  pkg.title = waiting ? "패키지 업데이트 대기 취소" :
+    `${p ? name(p) : ""} · 패키지 ${p?.packageVersion} → ${updates.latest} 업데이트`;
+  $("#checkUpdates").disabled = !!updates.busy;
+  const local = p?.packageVersion && !p.canUpdate;
+  $("#versions").textContent = [
+    updates.version && "앱 " + updates.version,
+    p && name(p) + " 패키지 " + (p.packageVersion || "확인 대기"),
+    updates.latest && "최신 " + updates.latest,
+  ].filter(Boolean).join("  ·  ");
+  const progress = updates.busy === "download" ? "앱 다운로드 및 검증 중…" :
+    updates.busy === "check" ? "새 버전 확인 중…" : "";
+  const info = updates.available && !updates.installed ? "앱 " + updates.latest + " 출시 · 배포 ZIP에서 업데이트" :
+    local && packageUpgrade(p) ? "패키지 " + updates.latest + " 출시 · 수동 설치 필요" : "";
+  const message = updateError || progress || p?.updateMessage || updates.error || info;
+  const tip = [
+    updates.available && !updates.installed && "앱 교체는 배포 ZIP에서만 가능합니다.",
+    local && "공식 Git 설치만 패키지 업데이트를 지원합니다.",
+    (!app.hidden || !pkg.hidden) && "창을 닫고 상단의 업데이트 버튼을 누르세요.",
+  ].filter(Boolean).join(" ");
+  $("#updateResult").textContent = [message,tip].filter(Boolean).join(" ") || (updates.latest ? "확인 완료" : "");
+  if (message !== previousMessage) {
+    noticeUntil = Date.now() + 8000;
+    previousMessage = message;
+  }
+  const notice = $("#updateNotice");
+  notice.textContent = (updates.busy === "download" || p?.updateTarget || Date.now() < noticeUntil) &&
+    updates.busy !== "check" ? message : "";
+  notice.title = message;
+}
+$("#updateApp").onclick = () => {
+  updateError = "";
+  $("#updateApp").disabled = true;
+  send("updateApp", {version: updates.latest});
+};
+$("#updatePackage").onclick = () => {
+  const p = list.find(x => x.path === current);
+  if (!p) return;
+  updateError = "";
+  $("#updatePackage").disabled = true;
+  send(p.updateTarget && !p.submitted ? "cancelUpdate" : "updatePackage", {path: p.path, version: updates.latest});
+};
 function render() {
+  renderUpdates();
   const p = list.find((p) => p.path === current);
   const eye = $("#editorWindow");
   eye.hidden = externalView || !p;
@@ -99,6 +178,7 @@ function render() {
   }
   list.forEach((x, i) => {
     const b = nav.children[i], [state, text] = packageState(x);
+    b.dataset.upgrade = String(packageUpgrade(x));
     const title = [x.path, "LitePlay 패키지 " + text, labels[x.status]].filter(Boolean).join(" · ");
     if (b.title !== title) b.title = title;
     if (b.dataset.package !== state) b.dataset.package = state;
@@ -191,6 +271,8 @@ function stageHint(p, waiting, playing) {
   return "패키지 설치 확인 필요";
 }
 function publish(data) {
+  updates = data.updates || {};
+  if (automatic.checked && data.updates && Date.now() >= nextCheck) checkUpdates();
   externalView = data.externalView;
   list = data.list.filter(p => p.status !== "offline");
   if (current && !list.some(p => p.path === current)) {

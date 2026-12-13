@@ -3,6 +3,7 @@ mod discovery;
 mod ipc;
 mod lite_play;
 mod stage;
+mod updates;
 use lite_play::{LitePlay, Shared};
 use serde_json::Value;
 use stage::Stage;
@@ -90,6 +91,54 @@ fn dispatch(
     stage: tauri::State<'_, Mutex<Stage>>,
 ) -> Result<Value, String> {
     match message["type"].as_str().unwrap_or_default() {
+        "checkUpdates" | "updateApp" => {
+            let installing = message["type"] == "updateApp";
+            let shared = lite_play.inner().clone();
+            let release = {
+                let mut state = shared.lock().unwrap();
+                if state.closing || !state.updates.busy.is_empty() {
+                    return Err("업데이트 작업이 진행 중입니다.".into());
+                }
+                if installing && (state.package_busy() || !state.updates.matches(&message)) {
+                    return Err(
+                        "버전을 다시 확인하거나 패키지 업데이트가 끝날 때까지 기다리세요.".into(),
+                    );
+                }
+                if !installing
+                    && state
+                        .updates
+                        .checked
+                        .is_some_and(|t| t.elapsed().as_secs() < 30)
+                {
+                    return Err("최근 확인 후 30초가 지나면 다시 확인할 수 있습니다.".into());
+                }
+                let release = state.updates.latest.clone().filter(|_| installing);
+                state.updates.busy = if installing { "download" } else { "check" };
+                state.updates.error.clear();
+                release
+            };
+            tauri::async_runtime::spawn_blocking(move || {
+                let result = if let Some(release) = release {
+                    updates::prepare(&release).and_then(|staged| {
+                        let state = shared.lock().unwrap();
+                        if state.closing {
+                            return Err("앱 종료 중".into());
+                        }
+                        staged.apply(updates::launch)?;
+                        drop(state);
+                        window.close().map_err(|e| e.to_string())
+                    })
+                } else {
+                    updates::check().map(|r| shared.lock().unwrap().updates.latest = Some(r))
+                };
+                let mut state = shared.lock().unwrap();
+                state.updates.checked = Some(std::time::Instant::now());
+                if let Err(e) = result {
+                    state.updates.error = e;
+                }
+                state.updates.busy = "";
+            });
+        }
         "ready" | "snapshot" => {
             if message["type"] == "ready" {
                 trace("UI ready");
@@ -154,7 +203,18 @@ fn main() {
             let window = app.get_webview_window("main").unwrap();
             let stage = Stage::new(&window)?;
             let shared = Arc::new(Mutex::new(LitePlay::new(stage.host, package_path())));
-            tauri::async_runtime::block_on(ipc::start(shared.clone()))?;
+            let restarting = std::env::args_os().any(|arg| arg == "--after-update");
+            tauri::async_runtime::block_on(async {
+                if restarting {
+                    for _ in 0..80 {
+                        if ipc::start(shared.clone()).await.is_ok() {
+                            return Ok(());
+                        }
+                        tokio::time::sleep(Duration::from_millis(150)).await;
+                    }
+                }
+                ipc::start(shared.clone()).await
+            })?;
             app.manage(Mutex::new(stage));
             app.manage(shared.clone());
             scan(shared.clone());

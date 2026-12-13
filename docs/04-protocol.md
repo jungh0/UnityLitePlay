@@ -50,7 +50,7 @@ Unity에 전송하는 명령에는 패키지 연결이 필요하다. CLI는 UI�
 
 ## WebView ↔ LitePlay
 
-[app.js](../desktop/UI/app.js)가 `ready`를 보내면 [Tauri dispatch](../desktop/src/main.rs)가 `list, path, package, gitPackage, externalView, sample, sampleRequest`를 반환한다. 이후 500ms 간격으로 snapshot을 요청한다. externalView는 별도 창 모드이고 sample은 디버깅 실행 시 자동 선택할 샘플 경로다. 요청이 없거나 로컬 샘플 경로를 찾지 못하면 `sample`은 null이다. WebView는 마지막 처리 번호보다 큰 최신 요청 하나를 처리한다. 여러 요청이 한 번의 조회 사이에 들어오면 합쳐질 수 있다. 목록은 CLI 필드에 `error, logs, packageInstalled`를 추가한다. packageInstalled는 연결 또는 패키지 등록이 확인되면 true, 미등록이면 false, 확인이 어려우면 null이다. 재생 상태는 별도 status로 표현한다. path는 선택 경로, package는 디스크 설치용 package.json 절대 경로이며 찾지 못하면 빈 문자열이다. gitPackage는 태그 고정 Git URL이다. 빌드 시 LITEPLAY_GIT_URL이 없거나 비어 있으면 Cargo의 저장소 주소와 버전으로 만든다.
+[app.js](../desktop/UI/app.js)가 `ready`를 보내면 [Tauri dispatch](../desktop/src/main.rs)가 `list, path, package, gitPackage, externalView, sample, sampleRequest, updates`를 반환한다. 이후 500ms 간격으로 snapshot을 요청한다. externalView는 별도 창 모드이고 sample은 디버깅 실행 시 자동 선택할 샘플 경로다. 요청이 없거나 로컬 샘플 경로를 찾지 못하면 `sample`은 null이다. WebView는 마지막 처리 번호보다 큰 최신 요청 하나를 처리한다. 여러 요청이 한 번의 조회 사이에 들어오면 합쳐질 수 있다. 목록은 CLI 필드에 `error, logs, packageInstalled`를 추가한다. packageInstalled는 연결 또는 패키지 등록이 확인되면 true, 미등록이면 false, 확인이 어려우면 null이다. 재생 상태는 별도 status로 표현한다. path는 선택 경로, package는 디스크 설치용 package.json 절대 경로이며 찾지 못하면 빈 문자열이다. gitPackage는 태그 고정 Git URL이다. 빌드 시 LITEPLAY_GIT_URL이 없거나 비어 있으면 Cargo의 저장소 주소와 버전으로 만든다.
 
 [dispatch](../desktop/src/main.rs)는 `message.type`으로 요청을 구분한다. 다음 표에서 괄호 안 이름은 같은 객체의 필드다.
 
@@ -64,15 +64,23 @@ Unity에 전송하는 명령에는 패키지 연결이 필요하다. CLI는 UI�
 
 빠른 복사는 gitPackage가 있으면 URL만, 없으면 디스크 설치 안내를 시스템 클립보드에 기록한다. 연결 방법 창에서는 패키지 경로가 있을 때 디스크 안내를 복사할 수 있다. 재생 버튼을 누르면 최대 20초간 시작 중으로 표시하며 재생·일시 정지 보고나 프로젝트 재선택으로 대기가 풀린다.
 
+## 업데이트 계약
+
+- WebView가 시작할 때와 이후 6시간마다 `checkUpdates`를 요청한다. 자동 확인 설정을 끄면 수동 요청만 보낸다. Rust는 동시 작업과 최근 확인 후 30초 이내의 조회를 거부한다. 조회 실패 시 직전 성공 결과를 유지하고 오류를 표시한다.
+- `updates`에 앱 버전 `version`, 최신 버전 `latest`, 새 버전 유무 `available`, 배포 경로 여부 `installed`, 작업 `busy`(빈 문자열·check·download), 오류 `error`가 담긴다. `updateApp(version)`은 조회 결과의 버전과 일치해야 하며 다운로드 주소를 인수로 받지 않는다.
+- Unity의 `state`에는 `packageVersion`과 `canUpdate`가 추가된다. WebView는 프로젝트별로 두 값과 `updateTarget, submitted, updateMessage`를 받는다. `updatePackage(path, version)`은 선택 프로젝트와 조회된 최신 버전이 일치해야 한다. `cancelUpdate(path)`는 제출 전까지만 허용한다. CLI로는 설치할 수 없다.
+- 대기 중에는 최근 2초 안에 `ready`가 보고되어야 전송한다. 상태가 60초 넘게 끊기면 대기를 취소한다. 요청 후 180초 동안 새 버전 보고가 없으면 확인 지연을 안내한다. 이 시간 제한이 Unity의 작업을 중단시키지는 않는다.
+- Unity는 `updatePackage`의 `version`으로 공식 저장소 주소를 구성하고 `Client.Add`를 호출한다. 실패하면 `updateError(message)`를 보낸다. 어셈블리 재로드 후 새 채널에서 목표 버전을 보고해도 성공으로 처리한다. 원래 0.1.0의 예외 경로는 [구조](02-architecture.md)를 참고한다.
+
 ## 저장 위치
 
 | 위치 | 수명과 내용 |
 | --- | --- |
 | LitePlay 메모리 | 경로를 대소문자 구분 없이 관리한다. 프로젝트마다 최근 로그 80개를 보관한다. 지우기는 선택 프로젝트의 큐만 비운다. |
-| Tauri WebView 프로필 | localStorage의 `last`와 `size:<프로젝트 경로>`에 마지막 선택과 프로젝트별 폭을 저장한다. 기본 폭은 1920이다. |
+| Tauri WebView 프로필 | localStorage의 `last`와 `size:<프로젝트 경로>`에 마지막 선택과 프로젝트별 폭을 저장한다. 기본 폭은 1920이다. `autoCheck`는 on 또는 off이며 기본값은 on이다. |
 | `~/.LitePlay/LitePlay.log` | 연결, 오류, 선택적 진단 기록을 추가한다. |
 | Unity SessionState | `LitePlay.Restart`는 재시작 대기, Windows의 `LitePlay.PlayFocus.Views`는 기존 창의 ID와 포커스 설정을 보관한다. |
 | Windows 창 속성 | `LitePlay.HiddenEditor.1`은 숨긴 창에 붙는다. 앱을 재시작해도 같은 창이 살아 있으면 발견할 수 있다. |
 | 사용자 사진 폴더 | 사진 폴더 경로가 비어 있으면 홈 아래 `Pictures`를 쓴다. Unity가 RGB24로 읽어 `LitePlay-yyyyMMdd-HHmmss-fff.png`로 저장한다. 원래 활성 RenderTexture를 복구하고 임시 텍스처를 파기한다. |
 
-별도 데이터베이스나 마이그레이션 코드는 없다. 필드를 변경할 때는 양쪽 직렬화 코드와 UI, 기존 저장 키의 기본값을 함께 검토한다.
+별도 데이터베이스는 없다. 필드를 변경할 때는 양쪽 직렬화 코드와 UI, 기존 저장 키의 기본값을 함께 검토한다.
