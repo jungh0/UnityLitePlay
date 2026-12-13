@@ -18,7 +18,7 @@ Windows의 [Build.cmd](../Build.cmd)는 기본 Windows PowerShell 5.1로 패키�
 
 ## 패키징과 자동 검사
 
-[패키징 스크립트](../scripts/package.ps1)는 Rust 호스트가 Windows x64 MSVC 또는 macOS arm64·x64일 때 실행된다. 패키지 이름과 점으로 구분한 세 숫자로 된 버전(`0.1.0` 등), Cargo 버전, Apache 라이선스 파일 일치 여부를 확인한다. 포함된 DLL은 x64 형식과 세 심벌 문자열을 검사한다. DLL은 별도로 빌드해야 한다.
+[패키징 스크립트](../scripts/package.ps1)는 Rust 호스트가 Windows x64 MSVC 또는 macOS arm64·x64일 때 실행된다. 패키지 이름과 점으로 구분한 세 숫자로 된 버전(`0.1.0` 등), Cargo 버전, Apache 라이선스 파일 일치 여부를 확인한다. 포함된 DLL은 x64 형식과 세 심벌 문자열을 검사한다. DLL은 별도로 빌드해야 한다. macOS에서는 PowerShell 7로 실행한다. 패키징 시 Cargo의 대소문자만 다른 기능 이름을 구분해 읽는다.
 
 - `-Repository OWNER/REPO`를 주면 패키지 버전 앞에 v를 붙여 Git 설치 주소를 만든다. `-Tag`를 명시하면 저장소가 필요하고 태그도 이 값과 일치해야 한다. 저장소를 생략하면 Cargo의 `repository`를 사용한다. 앱과 ZIP의 `INSTALL.txt`에 같은 주소가 들어간다. 태그가 공개되어야 해당 주소로 설치할 수 있다.
 - 디버그와 패키징 스크립트는 `CARGO_TARGET_DIR`을 `desktop/target`으로 정한다. 패키징은 `CARGO_ENCODED_RUSTFLAGS`에 홈, 소스 루트와 별도 지정한 `CARGO_HOME`의 경로 치환 옵션을 설정한다.

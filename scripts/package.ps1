@@ -26,7 +26,10 @@ $build = Join-Path $root "artifacts/build-$([guid]::NewGuid())"
 $bundle = Join-Path $build 'bundle'
 New-Item -ItemType Directory -Path "$bundle/app","$bundle/docs" | Out-Null
 $env:CARGO_TARGET_DIR = Join-Path $root 'desktop/target'
-$metadata = cargo metadata --locked --manifest-path desktop/Cargo.toml --format-version 1 --filter-platform $target | ConvertFrom-Json
+# macOS crates can define separate USB and usb features. Preserve both on PowerShell 7.
+$jsonOptions = @{}
+if ($PSVersionTable.PSVersion.Major -ge 7) { $jsonOptions.AsHashtable = $true }
+$metadata = cargo metadata --locked --manifest-path desktop/Cargo.toml --format-version 1 --filter-platform $target | ConvertFrom-Json @jsonOptions
 if ($LASTEXITCODE -or ($metadata.packages | Where-Object name -eq 'LitePlay').version -ne $version) { throw 'Cargo and UPM versions must match' }
 if (!$Repository) {
     $source = ($metadata.packages | Where-Object name -eq 'LitePlay').repository
