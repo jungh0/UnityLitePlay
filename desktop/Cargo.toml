@@ -1,0 +1,30 @@
+[package]
+name = "LitePlay"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+
+[[bin]]
+name = "LitePlay"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = "2"
+cc = "1"
+
+[dependencies]
+tauri = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["io-util", "net", "sync", "time", "process", "macros"] }
+tokio-util = { version = "0.7", features = ["codec"] }
+futures-util = { version = "0.3", features = ["sink"] }
+arboard = {version="3", default-features=false}
+sysinfo = { version = "0.37", default-features = false, features = ["system"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = {version="0.61", features=["Win32_Foundation","Win32_Security_Authorization","Win32_System_Pipes","Win32_System_Threading"]}
+
+[features]
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]

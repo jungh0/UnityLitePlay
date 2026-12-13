@@ -1,0 +1,26 @@
+name: Bug report
+description: Report a reproducible problem with LitePlay
+body:
+  - type: markdown
+    attributes:
+      value: Use the private reporting process in SECURITY.md for security issues. Remove private paths, names, tokens and game content before posting.
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Include LitePlay and Unity versions, OS, graphics API and Git or disk installation.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Try the bundled sample and mention whether the issue occurs there.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true

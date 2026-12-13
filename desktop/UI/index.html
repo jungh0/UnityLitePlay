@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>LitePlay</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true">
+    <defs>
+      <path id="triangle" fill="currentColor" stroke="none" d="M6 4.4Q6 2.6 7.6 3.5L21 11.2Q22.3 12 21 12.8L7.6 20.5Q6 21.4 6 19.6Z"/>
+      <g id="duplicate"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3V15H5"/></g>
+    </defs>
+  </svg>
+  <header>
+    <svg class="brand" viewBox="0 0 32 32" role="img" aria-label="LitePlay">
+      <g stroke="none">
+        <path fill="#41ae99" d="M4 6Q4 3 7 2L12 5V25L4 26Z"/>
+        <path fill="#8bf4cd" d="M4 6Q4 0 9 2L29 13Q32 15 29 18L24 21L4 9Z"/>
+        <path fill="#59dbb2" d="M4 23L22 12L29 16Q31 17 28 19L9 30Q4 32 4 27Z"/>
+      </g>
+    </svg>
+    <span class="sr" id="count"></span>
+    <nav aria-label="실행 중인 Unity 프로젝트"></nav>
+    <span id="windowError" role="alert"></span>
+    <button id="editorWindow" hidden aria-label="Unity 창 숨기기" title="Unity 창 숨기기">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M2 12Q6 5 12 5T22 12Q18 19 12 19T2 12Z"/>
+        <circle cx="12" cy="12" r="3"/>
+        <path class="slash" d="M3 3L21 21" stroke-width="2.5"/>
+      </svg>
+    </button>
+    <button id="doc" title="패키지 연결 방법" aria-label="패키지 연결 방법" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24"><path d="M3 8L6 3H18L21 8V20H3ZM3 8H21M12 3V8M12 11V17M8.5 13.5L12 17L15.5 13.5"/></svg>
+    </button>
+    <div class="sizes" role="group" aria-label="화면 방향">
+      <button data-width="1920" title="가로 1920 × 1080" aria-label="가로 1920 × 1080">
+        <svg viewBox="0 0 24 24"><rect x="1.5" y="5" width="21" height="14" rx="3"/><path d="M5 10V14" stroke-linecap="round"/></svg>
+      </button>
+      <button data-width="1080" title="세로 1080 × 1920" aria-label="세로 1080 × 1920">
+        <svg viewBox="0 0 24 24"><rect x="5" y="1.5" width="14" height="21" rx="3"/><path d="M10 5H14" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </header>
+  <main>
+    <div id="stage">
+      <div id="notice">
+        <button id="start" hidden title="재생" aria-label="재생">
+          <svg viewBox="0 0 32 32"><path d="M7 6Q7 3 10 5L27 15Q29 16 27 17L10 27Q7 29 7 26Z" stroke-width="2.5"/></svg>
+        </button>
+        <div id="hint" role="status"></div>
+        <button id="connect" hidden title="게임 연결" aria-label="게임 연결">
+          <svg viewBox="0 0 24 24"><path d="M9 8L13 4A5 5 0 0 1 20 11L16 15M15 16L11 20A5 5 0 0 1 4 13L8 9M8 16L16 8"/></svg>
+        </button>
+        <button id="quick" hidden>
+          <svg viewBox="0 0 24 24"><use href="#duplicate"/></svg>
+          <span id="quickLabel"></span>
+        </button>
+        <div id="feedback" role="status"></div>
+      </div>
+    </div>
+  </main>
+  <footer>
+    <div class="info">
+      <button id="toggle" aria-controls="logs" aria-expanded="false" title="콘솔" aria-label="콘솔">
+        <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 9L9 12L6 15M12 15H17"/></svg>
+        <small id="errors"></small>
+      </button>
+      <button id="clear" hidden title="콘솔 지우기" aria-label="콘솔 지우기">
+        <svg viewBox="0 0 24 24"><path d="M3 6H21M9 6V3H15V6M6 6L7 21H17L18 6M10 10V17M14 10V17"/></svg>
+      </button>
+      <span id="scene"></span>
+      <span class="sr" id="name"></span><span class="sr" id="status" role="status"></span>
+    </div>
+    <div class="transport" role="group" aria-label="재생 제어">
+      <button data-act="stop" title="정지" aria-label="정지">
+        <svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1" fill="currentColor" stroke="none"/></svg>
+      </button>
+      <button data-act="play" class="primary" title="재생" aria-label="재생">
+        <svg viewBox="0 0 24 24"><use href="#triangle"/></svg>
+      </button>
+      <button data-act="pause" class="primary" hidden title="일시 정지" aria-label="일시 정지">
+        <svg viewBox="0 0 24 24"><path d="M8 5V19M16 5V19" stroke-width="4"/></svg>
+      </button>
+      <button data-act="refresh" title="Unity 변경 반영" aria-label="Unity 변경 반영">
+        <svg viewBox="0 0 24 24"><path d="M4 10A8.5 8.5 0 0 1 20 9M20 4V9H15M20 14A8.5 8.5 0 0 1 4 15M4 20V15H9"/></svg>
+      </button>
+    </div>
+    <div class="metrics">
+      <span class="sr" id="input"></span><span id="stats"></span>
+      <button id="full" title="화면 확대" aria-label="화면 확대" aria-pressed="false">
+        <svg viewBox="0 0 24 24"><path d="M3 14V21H10M14 3H21V10M3 21L10 14M14 10L21 3"/></svg>
+      </button>
+    </div>
+  </footer>
+  <pre id="logs" hidden tabindex="0" aria-label="Unity 콘솔"></pre>
+  <dialog aria-labelledby="instructions">
+    <form method="dialog">
+      <h2 id="instructions">Unity Package Manager</h2>
+      <button title="닫기" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M5 5L19 19M19 5L5 19"/></svg></button>
+    </form>
+    <section id="gitInstall" hidden>
+      <h3>+ Install package from git URL</h3>
+      <textarea readonly id="gitUrl" aria-label="Git 설치 URL" rows="2"></textarea>
+      <button id="copyGit"><svg viewBox="0 0 24 24"><use href="#duplicate"/></svg>Git URL 복사</button>
+      <span id="gitResult" role="status"></span>
+    </section>
+    <section id="diskInstall" hidden>
+      <h3>+ Install package from disk</h3>
+      <textarea readonly id="diskPath" aria-label="패키지 경로" rows="2"></textarea>
+      <p>설치 후 패키지 폴더를 이동하거나 삭제하지 마세요.</p>
+      <button id="copy"><svg viewBox="0 0 24 24"><use href="#duplicate"/></svg>설치 안내 복사</button>
+    </section>
+    <span id="result" role="status"></span>
+  </dialog>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
